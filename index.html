@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Game - 10 Seconds Timer</title>
+  <style>
+    body {
+      background: #111827;
+      color: #f9fafb;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .quiz-container {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    h1 {
+      margin-bottom: 15px;
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #374151;
+      color: #f9fafb;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #2563eb;
+    }
+    .timer {
+      font-size: 18px;
+      margin: 15px 0;
+    }
+    .correct {
+      background: #16a34a !important;
+    }
+    .wrong {
+      background: #dc2626 !important;
+    }
+    #next-btn {
+      background: #2563eb;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Game - You Have 10 Seconds!</h1>
+    <div class="timer">Time Left: <span id="time">10</span> seconds</div>
+    <div class="question" id="question">Click "Start" to begin</div>
+    <div class="options" id="options"></div>
+    <button id="next-btn">Next Question</button>
+    <button id="start-btn">Start Game</button>
+    <h2 id="score" style="margin-top:15px;"></h2>
+  </div>
+
+  <script>
+    const questions = [
+      { question: 'What is the capital of Egypt?', options: ['Cairo','Alexandria','Aswan','Luxor'], answer: 0 },
+      { question: 'How many players are in a football team?', options: ['9','10','11','12'], answer: 2 },
+      { question: 'Which programming language runs in the browser?', options: ['Python','Java','JavaScript','Ruby'], answer: 2 },
+      { question: 'What is the closest planet to the Sun?', options: ['Earth','Mercury','Venus','Mars'], answer: 1 },
+      { question: 'Which is the largest continent?', options: ['Africa','Asia','America','Europe'], answer: 1 }
+    ];
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const nextBtn = document.getElementById('next-btn');
+    const startBtn = document.getElementById('start-btn');
+    const timeEl = document.getElementById('time');
+    const scoreEl = document.getElementById('score');
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 10;
+
+    function startGame() {
+      currentQuestion = 0;
+      score = 0;
+      scoreEl.textContent = '';
+      startBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      resetState();
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.question;
+      q.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.addEventListener('click', () => selectAnswer(index));
+        optionsEl.appendChild(button);
+      });
+      timeLeft = 10;
+      timeEl.textContent = timeLeft;
+      timer = setInterval(updateTimer, 1000);
+    }
+
+    function resetState() {
+      clearInterval(timer);
+      optionsEl.innerHTML = '';
+      nextBtn.style.display = 'none';
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        disableOptions();
+        nextBtn.style.display = 'block';
+      }
+    }
+
+    function selectAnswer(selectedIndex) {
+      clearInterval(timer);
+      const q = questions[currentQuestion];
+      const buttons = optionsEl.querySelectorAll('button');
+      buttons.forEach((btn, i) => {
+        if (i === q.answer) btn.classList.add('correct');
+        else if (i === selectedIndex) btn.classList.add('wrong');
+        btn.disabled = true;
+      });
+      if (selectedIndex === q.answer) score++;
+      nextBtn.style.display = 'block';
+    }
+
+    function disableOptions() {
+      const buttons = optionsEl.querySelectorAll('button');
+      buttons.forEach(btn => btn.disabled = true);
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        endGame();
+      }
+    });
+
+    function endGame() {
+      resetState();
+      questionEl.textContent = 'Game Over!';
+      scoreEl.textContent = `Your Score: ${score} / ${questions.length}`;
+      startBtn.textContent = 'Play Again';
+      startBtn.style.display = 'block';
+    }
+
+    startBtn.addEventListener('click', startGame);
+  </script>
+</body>
+</html>
